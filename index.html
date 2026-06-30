@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List Profissional</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-check-double"></i>
+                    <span>TaskFlow</span>
+                </div>
+                <button class="toggle-sidebar" id="toggleSidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+
+            <div class="user-info">
+                <div class="avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-details">
+                    <span class="user-name">Usuário</span>
+                    <span class="user-tasks">0 tarefas</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="nav-item active" data-filter="all">
+                        <i class="fas fa-list"></i>
+                        <span>Todas</span>
+                        <span class="badge" id="allCount">0</span>
+                    </li>
+                    <li class="nav-item" data-filter="pending">
+                        <i class="fas fa-clock"></i>
+                        <span>Pendentes</span>
+                        <span class="badge" id="pendingCount">0</span>
+                    </li>
+                    <li class="nav-item" data-filter="completed">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Concluídas</span>
+                        <span class="badge" id="completedCount">0</span>
+                    </li>
+                    <li class="nav-item" data-filter="high">
+                        <i class="fas fa-flag"></i>
+                        <span>Alta Prioridade</span>
+                        <span class="badge" id="highCount">0</span>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                    <span>Modo Escuro</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Conteúdo Principal -->
+        <main class="main-content">
+            <!-- Cabeçalho -->
+            <header class="content-header">
+                <h1 id="pageTitle">Todas as Tarefas</h1>
+                <div class="header-actions">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Pesquisar tarefas...">
+                    </div>
+                    <button class="btn btn-primary" id="addTaskBtn">
+                        <i class="fas fa-plus"></i>
+                        Nova Tarefa
+                    </button>
+                </div>
+            </header>
+
+            <!-- Barra de Progresso -->
+            <div class="progress-section">
+                <div class="progress-info">
+                    <span>Progresso</span>
+                    <span id="progressText">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Filtros -->
+            <div class="filters-section">
+                <div class="filter-group">
+                    <button class="filter-btn active" data-filter="all">Todas</button>
+                    <button class="filter-btn" data-filter="pending">Pendentes</button>
+                    <button class="filter-btn" data-filter="completed">Concluídas</button>
+                </div>
+                <div class="filter-group">
+                    <select id="categoryFilter" class="filter-select">
+                        <option value="all">Todas Categorias</option>
+                        <option value="trabalho">💼 Trabalho</option>
+                        <option value="pessoal">👤 Pessoal</option>
+                        <option value="estudo">📚 Estudo</option>
+                        <option value="saude">💪 Saúde</option>
+                        <option value="outros">📌 Outros</option>
+                    </select>
+                    <select id="priorityFilter" class="filter-select">
+                        <option value="all">Todas Prioridades</option>
+                        <option value="alta">🔴 Alta</option>
+                        <option value="media">🟡 Média</option>
+                        <option value="baixa">🟢 Baixa</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Lista de Tarefas -->
+            <div class="tasks-container">
+                <div class="tasks-header">
+                    <span id="tasksCount">0 tarefas</span>
+                    <div class="sort-options">
+                        <button class="sort-btn" data-sort="date" id="sortDate">
+                            <i class="fas fa-calendar-alt"></i> Data
+                        </button>
+                        <button class="sort-btn" data-sort="priority" id="sortPriority">
+                            <i class="fas fa-flag"></i> Prioridade
+                        </button>
+                    </div>
+                </div>
+                <div class="tasks-list" id="tasksList">
+                    <!-- Tarefas serão renderizadas aqui -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Nova Tarefa -->
+    <div class="modal" id="taskModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Nova Tarefa</h2>
+                <button class="modal-close" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="taskForm">
+                    <div class="form-group">
+                        <label for="taskTitle">Título</label>
+                        <input type="text" id="taskTitle" placeholder="Digite o título da tarefa" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDescription">Descrição</label>
+                        <textarea id="taskDescription" rows="3" placeholder="Digite uma descrição (opcional)"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="taskCategory">Categoria</label>
+                            <select id="taskCategory">
+                                <option value="pessoal">👤 Pessoal</option>
+                                <option value="trabalho">💼 Trabalho</option>
+                                <option value="estudo">📚 Estudo</option>
+                                <option value="saude">💪 Saúde</option>
+                                <option value="outros">📌 Outros</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="taskPriority">Prioridade</label>
+                            <select id="taskPriority">
+                                <option value="baixa">🟢 Baixa</option>
+                                <option value="media" selected>🟡 Média</option>
+                                <option value="alta">🔴 Alta</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDueDate">Data de Vencimento</label>
+                        <input type="date" id="taskDueDate">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="cancelModal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary" id="saveTask">
+                            <i class="fas fa-save"></i> Salvar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>Confirmar</h2>
+                <button class="modal-close" id="closeConfirmModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage">Tem certeza que deseja excluir esta tarefa?</p>
+                <div class="form-actions">
+                    <button class="btn btn-secondary" id="cancelConfirm">Cancelar</button>
+                    <button class="btn btn-danger" id="confirmDelete">
+                        <i class="fas fa-trash"></i> Excluir
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
